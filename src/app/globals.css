@@ -212,25 +212,24 @@ body {
 }
 
 html[data-season="christmas"]:not(.dark) {
-  --background: #f7eedc;
-  /* Cards a step lighter than the cream page, like Matrix's three levels. */
-  --surface: rgba(255, 252, 246, 0.86);
-  --surface-hover: rgba(255, 253, 249, 0.96);
-  --panel: #fffbf3;
-  --chip: rgba(150, 110, 30, 0.08);
-  --line: #e3d4b7;
-  --vignette: rgba(247, 238, 220, 0.7);
+  --background: #ebf2ee;
+  /* Pure white cards over frosted pine, matching Matrix's light season look. */
+  --surface: rgba(255, 255, 255, 0.86);
+  --surface-hover: rgba(255, 255, 255, 0.96);
+  --panel: #ffffff;
+  --line: #cbd8d0;
+  --vignette: rgba(235, 242, 238, 0.7);
   --season-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cpath d='M21 34H39M25.5 26.2L34.5 41.8M34.5 26.2L25.5 41.8M94 80H106M97.0 74.8L103.0 85.2M103.0 74.8L97.0 85.2M49.5 112H58.5M51.8 108.1L56.2 115.9M56.2 108.1L51.8 115.9M114.5 18H121.5M116.2 15.0L119.8 21.0M119.8 15.0L116.2 21.0' stroke='%23a87b12' stroke-opacity='0.26' stroke-width='1.6' stroke-linecap='round' fill='none'/%3E%3C/svg%3E");
 }
 
 html.dark[data-season="christmas"] {
-  --background: #101e17;
-  --surface: #1b3025;
-  --surface-hover: #243c30;
-  --panel: #17281e;
-  --line: #355044;
-  --line-strong: #4b6759;
-  --vignette: rgba(16, 30, 23, 0.7);
+  --background: #08100c;
+  --surface: #101b15;
+  --surface-hover: #17251e;
+  --panel: #0e1812;
+  --line: #23332b;
+  --line-strong: #30453b;
+  --vignette: rgba(8, 16, 12, 0.7);
   --season-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cpath d='M21 34H39M25.5 26.2L34.5 41.8M34.5 26.2L25.5 41.8M94 80H106M97.0 74.8L103.0 85.2M103.0 74.8L97.0 85.2M49.5 112H58.5M51.8 108.1L56.2 115.9M56.2 108.1L51.8 115.9M114.5 18H121.5M116.2 15.0L119.8 21.0M119.8 15.0L116.2 21.0' stroke='%23ffffff' stroke-opacity='0.07' stroke-width='1.6' stroke-linecap='round' fill='none'/%3E%3C/svg%3E");
 }
 
@@ -299,15 +298,15 @@ html.dark[data-season="christmas"] .christmas-hat[data-mode="dark"] {
   width: max-content;
   max-width: calc(100vw - 2rem);
   padding: 0.3125rem 0.5rem;
-  border: 1px solid #c8b992;
+  border: 1px solid #cbd8d0;
   border-radius: 999px;
-  background: #faf4e7;
-  color: #22372b;
+  background: #f2f8f5;
+  color: #162a1e;
   box-shadow: 0 4px 18px #0002;
   font-size: 0.875rem;
   transform: translateX(-50%);
 }
-.dark .christmas-greeting { background: #182a21; color: #f4f7f5; border-color: #365747; }
+.dark .christmas-greeting { background: #0e1812; color: #f4f7f5; border-color: #23332b; }
 .christmas-greeting-icon { color: #b72732; background: #b7273222; flex: none; }
 .dark .christmas-greeting-icon { color: #ffb9bd; }
 .christmas-greeting button { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; }
@@ -322,10 +321,10 @@ html.dark[data-season="christmas"] .christmas-hat[data-mode="dark"] {
   gap: 0.5rem;
   max-width: min(18rem, calc(100vw - 1.5rem));
   padding: 0.5rem 0.5rem 0.5rem 0.75rem;
-  border: 1px solid #c8b992;
+  border: 1px solid #cbd8d0;
   border-radius: 0.75rem;
-  background: #faf4e7;
-  color: #22372b;
+  background: #f2f8f5;
+  color: #162a1e;
   box-shadow: 0 6px 20px #0002;
   font-size: 0.8125rem;
   line-height: 1.35;
@@ -337,18 +336,18 @@ html.dark[data-season="christmas"] .christmas-hat[data-mode="dark"] {
   right: calc(var(--hint-arrow) - 6px);
   width: 12px;
   height: 12px;
-  border-left: 1px solid #c8b992;
-  border-top: 1px solid #c8b992;
+  border-left: 1px solid #cbd8d0;
+  border-top: 1px solid #cbd8d0;
   background: inherit;
   transform: rotate(45deg);
 }
 .dark .christmas-hint {
-  background: #182a21;
+  background: #0e1812;
   color: #f4f7f5;
-  border-color: #365747;
+  border-color: #23332b;
 }
 .dark .christmas-hint::before {
-  border-color: #365747;
+  border-color: #23332b;
 }
 .christmas-hint button {
   display: grid;
@@ -406,7 +405,8 @@ html[data-season="christmas"] header[data-christmas-header]::after {
   content: "";
   position: absolute;
   inset: auto 0 0;
-  height: 2px; /* slimmer than Matrix's 3px */
+  height: 1px;
+  opacity: 0.55;
   pointer-events: none;
   background: repeating-linear-gradient(90deg, #c8161f 0 28px, #d4a017 28px 36px, #0f7a3a 36px 64px, #d4a017 64px 72px);
 }
@@ -458,13 +458,4 @@ html[data-christmas-transition="exit"]::view-transition-old(christmas-hat) {
 }
 @media print {
   .christmas-hat { display: none !important; }
-}
-
-/* Christmas, light mode: drop the top/bottom fades and the edge vignette.
-   Over the cream they read as a dirty, rusty band at the header and footer.
-   Dark mode keeps its normal fades in the pine green. */
-html[data-season="christmas"]:not(.dark) .edge-fade-top,
-html[data-season="christmas"]:not(.dark) .edge-fade-bottom,
-html[data-season="christmas"]:not(.dark) .page-vignette {
-  background-image: none;
 }

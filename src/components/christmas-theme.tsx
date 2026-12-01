@@ -11,9 +11,10 @@ const defaults = "0000"
 
 function enabled(option: Option) {
   try {
-    return localStorage.getItem(`acob-christmas-${option}`) !== "off"
+    const stored = localStorage.getItem(`acob-christmas-${option}`)
+    return option === "flakes" ? stored === "on" : stored !== "off"
   } catch {
-    return true
+    return option !== "flakes"
   }
 }
 
