@@ -1,7 +1,8 @@
 "use client"
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react"
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { Snowflake, Sparkles, TreePine, X } from "lucide-react"
+import { ChristmasThemeHint } from "@/components/christmas-theme-hint"
 import { isChristmasPeriod } from "@/lib/christmas-period"
 
 type Option = "theme" | "flakes" | "drift"
@@ -10,9 +11,10 @@ const defaults = "0000"
 
 function enabled(option: Option) {
   try {
-    return localStorage.getItem(`acob-christmas-${option}`) !== "off"
+    const stored = localStorage.getItem(`acob-christmas-${option}`)
+    return option === "flakes" ? stored === "on" : stored !== "off"
   } catch {
-    return true
+    return option !== "flakes"
   }
 }
 
@@ -45,8 +47,8 @@ function applyAppearance(active: boolean) {
 }
 
 /** Match the Matrix hat timing: drop finishes ~2.4s in, lift takes 0.9s. */
-const HAT_ARRIVAL_MS = 3800
-const HAT_LIFT_MS = 900
+const HAT_ARRIVAL_MS = 6000
+const HAT_LIFT_MS = 1300
 let revealVersion = 0
 
 function reveal(active: boolean) {
@@ -60,6 +62,10 @@ function reveal(active: boolean) {
     applyAppearance(active)
     return
   }
+  // On the way out the header hat gets its own view-transition layer, so it
+  // stays on above the shrinking look and lifts off near the end (CSS:
+  // ::view-transition-old(christmas-hat)) instead of leaving first.
+  let liftingHat: HTMLElement | undefined
   const spread = () => {
     if (!document.startViewTransition) {
       applyAppearance(active)
@@ -69,6 +75,7 @@ function reveal(active: boolean) {
     root.dataset.christmasTransition = active ? "enter" : "exit"
     const transition = document.startViewTransition(() => applyAppearance(active))
     const cleanup = () => {
+      liftingHat?.style.removeProperty("view-transition-name")
       if (version !== revealVersion) return
       delete root.dataset.christmasTransition
       root.classList.remove("christmas-departing")
@@ -84,7 +91,17 @@ function reveal(active: boolean) {
     spread()
     return
   }
-  // Reverse: the hat lifts off first, then the look shrinks into the logo.
+  if ("startViewTransition" in document) {
+    // Reverse: the look shrinks back into the logo with the hat still on; the
+    // hat lifts off as it closes.
+    liftingHat = Array.from(
+      document.querySelectorAll<HTMLElement>("header[data-christmas-header] .christmas-hat")
+    ).find(hat => hat.getBoundingClientRect().width > 0)
+    liftingHat?.style.setProperty("view-transition-name", "christmas-hat")
+    spread()
+    return
+  }
+  // No view transitions: lift the hat, then switch.
   root.classList.add("christmas-departing")
   window.setTimeout(() => {
     if (version === revealVersion) spread()
@@ -101,10 +118,26 @@ export function ChristmasLogoHat({ mode }: { mode: "light" | "dark" }) {
   return <span aria-hidden className="christmas-hat" data-mode={mode} />
 }
 
+/** Matches the christmas-greet-out animation in globals.css. */
+const GREETING_EXIT_MS = 700
+
 export function ChristmasTheme() {
   const [available, theme, flakes, drift] = useChristmasPreferences()
   const wasAvailable = useRef(false)
   const [greeting, setGreeting] = useState(false)
+  const [greetingLeaving, setGreetingLeaving] = useState(false)
+  const [hint, setHint] = useState(false)
+  const closeHint = useCallback(() => setHint(false), [])
+  // Slides back up and out like a notification, then unmounts.
+  const closeGreeting = useCallback(() => {
+    setGreetingLeaving(true)
+    window.setTimeout(() => {
+      setGreeting(false)
+      setGreetingLeaving(false)
+      // Then point at the theme button so people know where to switch it off.
+      setHint(true)
+    }, GREETING_EXIT_MS)
+  }, [])
   useEffect(() => {
     const timer = window.setInterval(() => window.dispatchEvent(new Event(eventName)), 60_000)
     return () => window.clearInterval(timer)
@@ -177,27 +210,39 @@ export function ChristmasTheme() {
     if (!active || !firstInSeason) {
       return () => window.clearTimeout(revealTimer)
     }
-    const greetingTimer = window.setTimeout(() => setGreeting(true), 3000)
-    const dismissTimer = window.setTimeout(() => setGreeting(false), 10000)
+    const greetingTimer = window.setTimeout(() => setGreeting(true), 4200) // 3 s into the reveal, once it has passed the top
+    const dismissTimer = window.setTimeout(closeGreeting, 11200)
     return () => {
       window.clearTimeout(revealTimer)
       window.clearTimeout(greetingTimer)
       window.clearTimeout(dismissTimer)
     }
-  }, [available, theme])
+  }, [available, theme, closeGreeting])
 
-  if (!available || !theme || !greeting) return null
+  if (!available || !theme) return null
+  if (hint) return <ChristmasThemeHint onDone={closeHint} />
+  if (!greeting) return null
   return (
-    <div className="christmas-greeting" role="status">
+    <div className="christmas-greeting" role="status" data-leaving={greetingLeaving || undefined}>
       <Snowflake className="christmas-greeting-icon" aria-hidden />
       <span>Season&apos;s greetings from ACOB</span>
-      <button type="button" aria-label="Dismiss greeting" title="Dismiss greeting" onClick={() => setGreeting(false)}>
+      <button type="button" aria-label="Dismiss greeting" title="Dismiss greeting" onClick={closeGreeting}>
         <X className="size-4" aria-hidden />
       </button>
     </div>
   )
 }
 
+/** True in the season: the theme menu widens for the Christmas switches. */
+export function useChristmasMenuAvailable() {
+  const [available] = useChristmasPreferences()
+  return available
+}
+
+/**
+ * Christmas switches in the theme menu. Same structure and switch as the Matrix
+ * theme menu (section label, icon, label, switch), in this site's menu tokens.
+ */
 export function ChristmasThemeOptions({ closeMenu }: { closeMenu: () => void }) {
   const [available, theme, flakes, drift] = useChristmasPreferences()
   if (!available) return null
@@ -208,22 +253,39 @@ export function ChristmasThemeOptions({ closeMenu }: { closeMenu: () => void }) 
   ] as const
 
   return (
-    <div className="christmas-options" role="group" aria-label="Christmas">
-      <p>Christmas</p>
+    <div className="mt-1.5 border-t border-line pt-1.5" role="group" aria-label="Christmas">
+      <p className="px-2.5 pt-1 pb-1.5 text-[11px] font-semibold text-muted">Christmas</p>
       {options.map(({ key, label, Icon, checked, disabled }) => (
-        <label key={key}>
-          <span className="christmas-option-icon"><Icon className="size-4" aria-hidden /></span>
-          <span>{label}</span>
-          <input type="checkbox" role="switch" aria-label={label} checked={checked} disabled={disabled} onChange={(event) => {
+        <button
+          key={key}
+          type="button"
+          role="switch"
+          aria-checked={checked}
+          disabled={disabled}
+          className="flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-[13px] text-foreground transition-colors hover:bg-chip focus-visible:outline-2 focus-visible:outline-glow disabled:cursor-not-allowed disabled:text-subtle disabled:hover:bg-transparent"
+          onClick={() => {
             try {
-              window.localStorage.setItem(`acob-christmas-${key}`, event.currentTarget.checked ? "on" : "off")
+              window.localStorage.setItem(`acob-christmas-${key}`, checked ? "off" : "on")
             } catch {
               return
             }
             if (key === "theme") closeMenu()
             window.dispatchEvent(new Event(eventName))
-          }} />
-        </label>
+          }}
+        >
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-glow/10 text-accent">
+            <Icon className="h-3.5 w-3.5" aria-hidden />
+          </span>
+          <span className="flex-1">{label}</span>
+          <span
+            aria-hidden
+            className={`inline-flex h-6 w-11 shrink-0 items-center rounded-full border-2 border-transparent transition-colors duration-300 ${checked ? "bg-brand" : "bg-line-strong"} ${disabled ? "opacity-50" : ""}`}
+          >
+            <span
+              className={`block h-5 w-5 rounded-full bg-white shadow-lg transition-transform duration-300 ${checked ? "translate-x-5" : "translate-x-0"}`}
+            />
+          </span>
+        </button>
       ))}
     </div>
   )
