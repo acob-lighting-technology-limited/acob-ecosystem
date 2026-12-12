@@ -119,7 +119,7 @@ export function PlatformCard({
       </div>
 
       <div className="relative mt-4 flex-1">
-        <h3 className="text-base font-extrabold tracking-tight text-foreground">{name}</h3>
+        <h2 className="text-base font-extrabold tracking-tight text-foreground">{name}</h2>
         <p className="mt-0.5 font-mono text-[10px] break-all text-accent-muted">{domain}</p>
         <p className="mt-2.5 text-[12.5px] leading-relaxed text-muted">{description}</p>
       </div>

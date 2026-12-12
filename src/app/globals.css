@@ -36,7 +36,8 @@
   --foreground: #f2f7f3;
   --muted: rgba(242, 247, 243, 0.55);
   --soft: rgba(242, 247, 243, 0.65);
-  --subtle: rgba(242, 247, 243, 0.35);
+  /* 0.5, not lower: footer text must keep 4.5:1 contrast on the dark background. */
+  --subtle: rgba(242, 247, 243, 0.5);
   --surface: rgba(255, 255, 255, 0.04);
   --surface-hover: rgba(255, 255, 255, 0.07);
   --chip: rgba(255, 255, 255, 0.06);
@@ -131,6 +132,18 @@ body {
   animation: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+/* Movement only, for the headline and intro: they are painted from the first
+   frame, so the browser counts them as the page's main content straight away. */
+@keyframes rise {
+  from {
+    transform: translateY(16px);
+  }
+}
+
+.animate-rise {
+  animation: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @keyframes pulse-dot {
   0%,
   100% {
@@ -196,6 +209,7 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-up,
+  .animate-rise,
   .animate-pulse-dot {
     animation: none;
     opacity: 1;

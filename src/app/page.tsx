@@ -146,7 +146,7 @@ export default function Home() {
         {/* Hero + cards */}
         <section className="flex flex-1 flex-col justify-center py-10 lg:py-0">
           <h1
-            className="animate-fade-up max-w-3xl text-[2.15rem] leading-[1.06] font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-[3.5rem]"
+            className="animate-rise max-w-3xl text-[2.15rem] leading-[1.06] font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-[3.5rem]"
             style={{ animationDelay: "0.1s" }}
           >
             Every ACOB platform,{" "}
@@ -156,7 +156,7 @@ export default function Home() {
           </h1>
 
           <p
-            className="animate-fade-up mt-5 max-w-xl text-[0.95rem] leading-relaxed text-muted sm:text-base"
+            className="animate-rise mt-5 max-w-xl text-[0.95rem] leading-relaxed text-muted sm:text-base"
             style={{ animationDelay: "0.18s" }}
           >
             A single gateway into the systems that run ACOB Lighting Technology Limited. Pick where
